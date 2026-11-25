@@ -37,11 +37,21 @@ export const Footer: React.FC = () => {
 
           {/* Discover Links */}
           <div>
-            <h4 className="font-serif font-bold text-darkGreen text-base mb-4">Discover</h4>
+            <h4 className="font-serif font-bold text-darkGreen text-base mb-4">Explore</h4>
             <ul className="space-y-2.5 text-sm text-text-muted">
               <li>
+                <Link to="/discover" className="hover:text-primary transition-colors">
+                  Culinary Discovery Hub
+                </Link>
+              </li>
+              <li>
                 <Link to="/recipes" className="hover:text-primary transition-colors">
-                  All Recipes
+                  All Recipes Catalog
+                </Link>
+              </li>
+              <li>
+                <Link to="/categories" className="hover:text-primary transition-colors">
+                  Explore by Category
                 </Link>
               </li>
               <li>
@@ -52,16 +62,6 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/recipes?sort=quickest" className="hover:text-primary transition-colors">
                   Quick 30-Min Dinners
-                </Link>
-              </li>
-              <li>
-                <Link to="/recipes?dietary=Vegetarian" className="hover:text-primary transition-colors">
-                  Vegetarian Staples
-                </Link>
-              </li>
-              <li>
-                <Link to="/recipes?dietary=Vegan" className="hover:text-primary transition-colors">
-                  Plant-Powered Vegan
                 </Link>
               </li>
             </ul>
@@ -104,13 +104,13 @@ export const Footer: React.FC = () => {
             <h4 className="font-serif font-bold text-darkGreen text-base mb-4">Community</h4>
             <ul className="space-y-2.5 text-sm text-text-muted">
               <li>
-                <Link to="/create-recipe" className="hover:text-primary transition-colors">
-                  Submit a Recipe
+                <Link to="/community" className="hover:text-primary transition-colors">
+                  Kitchen Community & Chefs
                 </Link>
               </li>
               <li>
-                <Link to="/#community" className="hover:text-primary transition-colors">
-                  Featured Home Chefs
+                <Link to="/create-recipe" className="hover:text-primary transition-colors">
+                  Submit a Recipe
                 </Link>
               </li>
               <li>

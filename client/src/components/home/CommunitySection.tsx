@@ -5,7 +5,7 @@ import { Button } from '../ui/Button.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { userService } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.js';
-import { Users, MapPin, Sparkles } from 'lucide-react';
+import { Users, MapPin, Sparkles, ArrowRight } from 'lucide-react';
 
 interface CreatorItem {
   name: string;
@@ -168,6 +168,17 @@ export const CommunitySection: React.FC = () => {
               </div>
             );
           })}
+        </div>
+
+        {/* View All Community CTA */}
+        <div className="mt-10 text-center">
+          <Link
+            to="/community"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-surface border border-border text-sm font-semibold text-darkGreen hover:bg-paleGreen/40 hover:border-primary transition-colors shadow-sm"
+          >
+            <span>Explore Full Community Hub & All Chefs</span>
+            <ArrowRight className="w-4 h-4 text-primary" />
+          </Link>
         </div>
       </div>
     </section>

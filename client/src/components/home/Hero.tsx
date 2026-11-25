@@ -74,7 +74,7 @@ export const Hero: React.FC = () => {
             {/* Community Stat Badges */}
             <div className="pt-6 border-t border-border/80 grid grid-cols-3 gap-4 max-w-lg">
               <div>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-darkGreen">24+</p>
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-darkGreen">36+</p>
                 <p className="text-xs text-text-muted mt-0.5">Curated Dishes</p>
               </div>
               <div>

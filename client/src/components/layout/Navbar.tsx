@@ -39,16 +39,15 @@ export const Navbar: React.FC = () => {
   }, [location.pathname]);
 
   const navLinks = [
-    { label: 'Discover', path: '/' },
+    { label: 'Discover', path: '/discover' },
     { label: 'Recipes', path: '/recipes' },
-    { label: 'Categories', path: '/#categories' },
-    { label: 'Community', path: '/#community' },
+    { label: 'Categories', path: '/categories' },
+    { label: 'Community', path: '/community' },
   ];
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
-    if (path.startsWith('/#')) return false;
-    return location.pathname.startsWith(path);
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
 
   return (

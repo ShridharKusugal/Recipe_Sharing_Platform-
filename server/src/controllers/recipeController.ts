@@ -36,7 +36,47 @@ export const getAllRecipes = async (req: AuthRequest, res: Response, next: NextF
 
     // Category filter
     if (category && typeof category === 'string' && category !== 'All') {
-      filter.category = new RegExp(`^${category}$`, 'i');
+      const catLower = category.trim().toLowerCase();
+      let categoryCondition: any;
+
+      if (catLower === 'vegan') {
+        categoryCondition = {
+          $or: [
+            { category: new RegExp('^vegan$', 'i') },
+            { dietaryTags: { $in: [new RegExp('^vegan$', 'i')] } },
+          ],
+        };
+      } else if (catLower === 'vegetarian') {
+        categoryCondition = {
+          $or: [
+            { category: new RegExp('^vegetarian$', 'i') },
+            { dietaryTags: { $in: [new RegExp('^vegetarian$', 'i')] } },
+          ],
+        };
+      } else if (catLower === 'healthy') {
+        categoryCondition = {
+          $or: [
+            { category: new RegExp('^healthy$', 'i') },
+            { dietaryTags: { $in: [new RegExp('^healthy$', 'i')] } },
+          ],
+        };
+      } else if (catLower === 'quick meals' || catLower === 'quick-meals') {
+        categoryCondition = {
+          $or: [
+            { category: new RegExp('^quick meals$', 'i') },
+            { totalTime: { $lte: 30 } },
+          ],
+        };
+      } else {
+        categoryCondition = { category: new RegExp(`^${category}$`, 'i') };
+      }
+
+      if (categoryCondition.$or) {
+        if (!filter.$and) filter.$and = [];
+        filter.$and.push(categoryCondition);
+      } else {
+        filter.category = categoryCondition.category;
+      }
     }
 
     // Cuisine filter
@@ -502,20 +542,42 @@ export const getCategories = async (_req: Request, res: Response, next: NextFunc
     ];
 
     // Compute live counts from DB for each category
-    const counts = await Recipe.aggregate([
-      { $match: { published: true } },
-      { $group: { _id: '$category', count: { $sum: 1 } } },
-    ]);
+    const populatedCategories = await Promise.all(
+      categories.map(async (cat) => {
+        const catLower = cat.name.toLowerCase();
+        const query: any = { published: true };
 
-    const countMap: Record<string, number> = {};
-    counts.forEach((c) => {
-      countMap[c._id.toLowerCase()] = c.count;
-    });
+        if (catLower === 'vegan') {
+          query.$or = [
+            { category: new RegExp('^vegan$', 'i') },
+            { dietaryTags: { $in: [new RegExp('^vegan$', 'i')] } },
+          ];
+        } else if (catLower === 'vegetarian') {
+          query.$or = [
+            { category: new RegExp('^vegetarian$', 'i') },
+            { dietaryTags: { $in: [new RegExp('^vegetarian$', 'i')] } },
+          ];
+        } else if (catLower === 'healthy') {
+          query.$or = [
+            { category: new RegExp('^healthy$', 'i') },
+            { dietaryTags: { $in: [new RegExp('^healthy$', 'i')] } },
+          ];
+        } else if (catLower === 'quick meals') {
+          query.$or = [
+            { category: new RegExp('^quick meals$', 'i') },
+            { totalTime: { $lte: 30 } },
+          ];
+        } else {
+          query.category = new RegExp(`^${cat.name}$`, 'i');
+        }
 
-    const populatedCategories = categories.map((cat) => ({
-      ...cat,
-      count: countMap[cat.name.toLowerCase()] || 0,
-    }));
+        const count = await Recipe.countDocuments(query);
+        return {
+          ...cat,
+          count,
+        };
+      })
+    );
 
     res.status(200).json({
       success: true,

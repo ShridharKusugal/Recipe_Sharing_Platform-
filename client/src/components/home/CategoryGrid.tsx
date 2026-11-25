@@ -1,7 +1,8 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Category } from '../../types/index.js';
+import { ArrowRight } from 'lucide-react';
 
 interface CategoryGridProps {
   categories: Category[];
@@ -22,10 +23,19 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
               Browse by Category
             </h2>
           </div>
-          <p className="text-text-muted text-sm max-w-md">
-            From breakfast staples to comforting dinners and sweet weekend bakes, explore dishes
-            crafted for every mood.
-          </p>
+          <div className="flex flex-col sm:items-end gap-2">
+            <p className="text-text-muted text-sm max-w-md">
+              From breakfast staples to comforting dinners and sweet weekend bakes, explore dishes
+              crafted for every mood.
+            </p>
+            <Link
+              to="/categories"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-darkGreen transition-colors uppercase tracking-wider"
+            >
+              <span>Explore All Categories</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Categories Grid */}

@@ -13,6 +13,8 @@ import {
   User as UserIcon,
   LogOut,
   Sparkles,
+  Layers,
+  Users,
 } from 'lucide-react';
 
 interface MobileNavProps {
@@ -77,7 +79,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               {/* Nav Links */}
               <nav className="py-4 space-y-1">
                 <Link
-                  to="/"
+                  to="/discover"
                   onClick={onClose}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-base font-medium text-text hover:bg-paleGreen/40 hover:text-primary transition-colors"
                 >
@@ -92,6 +94,24 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
                 >
                   <BookOpen className="w-5 h-5 text-primary" />
                   <span>Explore Recipes</span>
+                </Link>
+
+                <Link
+                  to="/categories"
+                  onClick={onClose}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-base font-medium text-text hover:bg-paleGreen/40 hover:text-primary transition-colors"
+                >
+                  <Layers className="w-5 h-5 text-primary" />
+                  <span>Categories</span>
+                </Link>
+
+                <Link
+                  to="/community"
+                  onClick={onClose}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-base font-medium text-text hover:bg-paleGreen/40 hover:text-primary transition-colors"
+                >
+                  <Users className="w-5 h-5 text-primary" />
+                  <span>Community</span>
                 </Link>
 
                 <Link
