@@ -1272,20 +1272,20 @@ export const seedDatabase = async () => {
     const pickStepPool = (recipe: any, desc: string): string[] => {
       const d = desc.toLowerCase();
       const titleLower = recipe.title.toLowerCase();
-      if (d.includes('espresso') || d.includes('marsala') || d.includes('coffee')) return STEP_PHOTO_POOLS.coffeeDip;
       if (d.includes('chocolate')) return STEP_PHOTO_POOLS.chocolateBake;
-      if (d.includes('mascarpone') || d.includes('cream cheese') || d.includes('sour cream') || d.includes('whip eggs')) return STEP_PHOTO_POOLS.creamDessert;
+      if (d.includes('espresso') || d.includes('marsala') || d.includes('coffee')) return STEP_PHOTO_POOLS.coffeeDip;
+      if (d.includes('mascarpone') || d.includes('cream cheese') || d.includes('sour cream') || d.includes('whip eggs') || d.includes('egg yolks')) return STEP_PHOTO_POOLS.creamDessert;
       if (d.includes('pancake') || d.includes('griddle')) return STEP_PHOTO_POOLS.pancakeBatter;
       if (d.includes('pizza') || d.includes('san marzano') || d.includes('baking steel')) return STEP_PHOTO_POOLS.pizzaBake;
       if (d.includes('tawa') || d.includes('idli') || d.includes('urad dal') || d.includes('dosa')) return STEP_PHOTO_POOLS.southIndianTawa;
       if (d.includes('ramen') || d.includes('noodles')) return STEP_PHOTO_POOLS.boilNoodles;
       if (d.includes('tagliatelle') || d.includes('cavatappi') || d.includes('pasta')) return STEP_PHOTO_POOLS.boilPasta;
+      if (d.includes('avocado') || d.includes('smoothie') || d.includes('rice paper') || d.includes('cucumber') || d.includes('arugula') || d.includes('quinoa') || d.includes('pita') || d.includes('salad') || titleLower.includes('salad')) return STEP_PHOTO_POOLS.freshProduce;
       if (d.includes('tadka') || d.includes('mustard seeds') || d.includes('cumin') || d.includes('turmeric') || d.includes('garam masala') || d.includes('spices') || d.includes('cardamom')) return STEP_PHOTO_POOLS.spicesTadka;
       if (d.includes('curry') || d.includes('paneer') || d.includes('chickpeas') || d.includes('coconut milk') || d.includes('biryani')) return STEP_PHOTO_POOLS.currySimmer;
       if (d.includes('broth') || d.includes('simmer') || d.includes('lentils') || d.includes('puree') || d.includes('blender')) return STEP_PHOTO_POOLS.soupBroth;
       if (d.includes('knead') || d.includes('dough') || d.includes('proof') || d.includes('flour') || d.includes('bake at') || d.includes('loaf pan') || d.includes('pastry')) return STEP_PHOTO_POOLS.doughBake;
       if (d.includes('roast') || d.includes('char') || d.includes('broil') || d.includes('flame') || d.includes('grill')) return STEP_PHOTO_POOLS.roastGrill;
-      if (d.includes('avocado') || d.includes('smoothie') || d.includes('rice paper') || d.includes('cucumber') || d.includes('arugula') || d.includes('pita') || d.includes('salad') || titleLower.includes('salad')) return STEP_PHOTO_POOLS.freshProduce;
       if (d.includes('mince') || d.includes('chop') || d.includes('dice') || d.includes('garlic') || d.includes('scallion') || d.includes('toast') || d.includes('food processor')) return STEP_PHOTO_POOLS.chopAromatics;
       return STEP_PHOTO_POOLS.skilletSaute;
     };
