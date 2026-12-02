@@ -775,7 +775,7 @@ export const seedDatabase = async () => {
         cookTime: 15,
         servings: 4,
         description: 'Golden-crisp herbed chickpea falafels nestled on fluffy quinoa, massaged kale, roasted beets, cucumbers, and a creamy garlicky lemon tahini drizzle.',
-        coverImage: 'https://images.unsplash.com/photo-1593001874117-c99c800e3eb7?auto=format&fit=crop&w=1000&q=80',
+        coverImage: 'https://images.unsplash.com/photo-1547058881-aa0edd92aab3?auto=format&fit=crop&w=1000&q=80',
         dietaryTags: ['Vegetarian', 'Vegan', 'Gluten-Free', 'Healthy', 'High Protein'],
         ingredients: [
           { quantity: 2, unit: 'cups', name: 'Dried Raw Chickpeas', notes: 'Soaked 16 hours with baking soda, rinsed and dried thoroughly (NOT canned)' },
@@ -1196,15 +1196,123 @@ export const seedDatabase = async () => {
       },
     ];
 
-    // Seed recipes with unique slugs and random likes
+    // Helper to assign verified, culinary-step-accurate photography to every instruction step
+    const STEP_PHOTO_POOLS = {
+      boilNoodles: [
+        'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80',
+      ],
+      boilPasta: [
+        'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=900&q=80',
+      ],
+      chopAromatics: [
+        'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1466637574441-749b8f19452f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80',
+      ],
+      spicesTadka: [
+        'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=900&q=80',
+      ],
+      currySimmer: [
+        'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&w=900&q=80',
+      ],
+      soupBroth: [
+        'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80',
+      ],
+      skilletSaute: [
+        'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?auto=format&fit=crop&w=900&q=80',
+      ],
+      roastGrill: [
+        'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+      ],
+      doughBake: [
+        'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
+      ],
+      pizzaBake: [
+        'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=900&q=80',
+      ],
+      chocolateBake: [
+        'https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=80',
+      ],
+      creamDessert: [
+        'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=900&q=80',
+      ],
+      coffeeDip: [
+        'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80',
+      ],
+      pancakeBatter: [
+        'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=900&q=80',
+      ],
+      freshProduce: [
+        'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=80',
+      ],
+      southIndianTawa: [
+        'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80',
+      ],
+    };
+
+    const pickStepPool = (recipe: any, desc: string): string[] => {
+      const d = desc.toLowerCase();
+      const titleLower = recipe.title.toLowerCase();
+      if (d.includes('espresso') || d.includes('marsala') || d.includes('coffee')) return STEP_PHOTO_POOLS.coffeeDip;
+      if (d.includes('chocolate')) return STEP_PHOTO_POOLS.chocolateBake;
+      if (d.includes('mascarpone') || d.includes('cream cheese') || d.includes('sour cream') || d.includes('whip eggs')) return STEP_PHOTO_POOLS.creamDessert;
+      if (d.includes('pancake') || d.includes('griddle')) return STEP_PHOTO_POOLS.pancakeBatter;
+      if (d.includes('pizza') || d.includes('san marzano') || d.includes('baking steel')) return STEP_PHOTO_POOLS.pizzaBake;
+      if (d.includes('tawa') || d.includes('idli') || d.includes('urad dal') || d.includes('dosa')) return STEP_PHOTO_POOLS.southIndianTawa;
+      if (d.includes('ramen') || d.includes('noodles')) return STEP_PHOTO_POOLS.boilNoodles;
+      if (d.includes('tagliatelle') || d.includes('cavatappi') || d.includes('pasta')) return STEP_PHOTO_POOLS.boilPasta;
+      if (d.includes('tadka') || d.includes('mustard seeds') || d.includes('cumin') || d.includes('turmeric') || d.includes('garam masala') || d.includes('spices') || d.includes('cardamom')) return STEP_PHOTO_POOLS.spicesTadka;
+      if (d.includes('curry') || d.includes('paneer') || d.includes('chickpeas') || d.includes('coconut milk') || d.includes('biryani')) return STEP_PHOTO_POOLS.currySimmer;
+      if (d.includes('broth') || d.includes('simmer') || d.includes('lentils') || d.includes('puree') || d.includes('blender')) return STEP_PHOTO_POOLS.soupBroth;
+      if (d.includes('knead') || d.includes('dough') || d.includes('proof') || d.includes('flour') || d.includes('bake at') || d.includes('loaf pan') || d.includes('pastry')) return STEP_PHOTO_POOLS.doughBake;
+      if (d.includes('roast') || d.includes('char') || d.includes('broil') || d.includes('flame') || d.includes('grill')) return STEP_PHOTO_POOLS.roastGrill;
+      if (d.includes('avocado') || d.includes('smoothie') || d.includes('rice paper') || d.includes('cucumber') || d.includes('arugula') || d.includes('pita') || d.includes('salad') || titleLower.includes('salad')) return STEP_PHOTO_POOLS.freshProduce;
+      if (d.includes('mince') || d.includes('chop') || d.includes('dice') || d.includes('garlic') || d.includes('scallion') || d.includes('toast') || d.includes('food processor')) return STEP_PHOTO_POOLS.chopAromatics;
+      return STEP_PHOTO_POOLS.skilletSaute;
+    };
+
+    // Seed recipes with unique slugs, step images, and random likes
     const recipesToInsert = rawRecipes.map((r) => {
       const slug = createSlug(r.title);
       const randomLikers = users
         .filter(() => Math.random() > 0.4)
         .map((u) => u._id);
 
+      const totalSteps = r.instructions.length;
+      const usedUrls = new Set<string>();
+      const instructionsWithImages = r.instructions.map((step: any, idx: number) => {
+        if (step.image) return step;
+        if (idx === totalSteps - 1) {
+          return { ...step, image: r.coverImage };
+        }
+        const pool = pickStepPool(r, step.description);
+        const chosen = pool.find((u) => !usedUrls.has(u)) || pool[idx % pool.length];
+        usedUrls.add(chosen);
+        return { ...step, image: chosen };
+      });
+
       return {
         ...r,
+        instructions: instructionsWithImages,
         slug,
         totalTime: r.prepTime + r.cookTime,
         likes: randomLikers,

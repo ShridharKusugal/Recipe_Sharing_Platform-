@@ -3,12 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Instruction, Ingredient } from '../../types/index.js';
 import { Button } from '../ui/Button.js';
-import { X, ArrowLeft, ArrowRight, CheckCircle2, List, Clock, Sparkles } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, List, Clock, Sparkles, Camera } from 'lucide-react';
 
 interface CookingModeProps {
   isOpen: boolean;
   onClose: () => void;
   recipeTitle: string;
+  coverImage?: string;
   instructions: Instruction[];
   ingredients: Ingredient[];
 }
@@ -17,11 +18,17 @@ export const CookingMode: React.FC<CookingModeProps> = ({
   isOpen,
   onClose,
   recipeTitle,
+  coverImage,
   instructions,
   ingredients,
 }) => {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isIngredientsDrawerOpen, setIsIngredientsDrawerOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [currentStepIndex, isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -30,6 +37,9 @@ export const CookingMode: React.FC<CookingModeProps> = ({
     } else {
       document.body.style.overflow = 'unset';
     }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
   }, [isOpen]);
 
   // Keyboard navigation
@@ -109,36 +119,81 @@ export const CookingMode: React.FC<CookingModeProps> = ({
       </header>
 
       {/* Main Focus Step Area */}
-      <main className="flex-1 flex items-center justify-center p-6 sm:p-12 relative overflow-y-auto">
-        <div className="max-w-3xl w-full mx-auto text-center space-y-8">
-          {/* Step Pill */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-paleGreen text-darkGreen font-serif font-bold text-sm sm:text-base border border-primary/20 shadow-sm">
-            <span>Step {currentStep?.stepNumber || currentStepIndex + 1} of {totalSteps}</span>
-          </div>
+      <main className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-12 relative overflow-y-auto">
+        {(() => {
+          const stepImage = !imgError && currentStep?.image ? currentStep.image : coverImage;
+          return (
+            <div className={`${stepImage ? 'max-w-5xl' : 'max-w-3xl text-center'} w-full mx-auto`}>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentStepIndex}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.25 }}
+                  className={
+                    stepImage
+                      ? 'grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center'
+                      : 'space-y-6 text-center'
+                  }
+                >
+                  {/* Step Visual Guide Image */}
+                  {stepImage && (
+                    <div className="md:col-span-6">
+                      <div className="relative aspect-[4/3] w-full rounded-3xl overflow-hidden border border-border bg-stone-100 shadow-soft-lg">
+                        <img
+                          src={stepImage}
+                          alt={`${recipeTitle} - Step ${currentStep?.stepNumber || currentStepIndex + 1}`}
+                          onError={() => {
+                            if (currentStep?.image && stepImage === currentStep.image && coverImage) {
+                              setImgError(true);
+                            }
+                          }}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-darkGreen/45 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/90 backdrop-blur-sm border border-border/80 text-xs font-semibold text-darkGreen shadow-sm">
+                          <Camera className="w-3.5 h-3.5 text-primary" />
+                          <span>
+                            {!imgError && currentStep?.image
+                              ? `Step ${currentStep?.stepNumber || currentStepIndex + 1} Visual Guide`
+                              : 'Dish Reference'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
-          {/* Large instruction text */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStepIndex}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.25 }}
-              className="space-y-6"
-            >
-              <h3 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold text-darkGreen leading-relaxed tracking-tight px-4">
-                "{currentStep?.description}"
-              </h3>
+                  {/* Step Text & Metadata */}
+                  <div className={`${stepImage ? 'md:col-span-6 text-center md:text-left' : ''} space-y-6`}>
+                    {/* Step Pill */}
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-paleGreen text-darkGreen font-serif font-bold text-sm sm:text-base border border-primary/20 shadow-sm">
+                      <span>Step {currentStep?.stepNumber || currentStepIndex + 1} of {totalSteps}</span>
+                    </div>
 
-              {currentStep?.duration && currentStep.duration > 0 && (
-                <div className="inline-flex items-center gap-2 text-sm text-text-muted font-medium bg-surface px-4 py-2 rounded-full border border-border shadow-soft">
-                  <Clock className="w-4 h-4 text-accent" />
-                  <span>Estimated step duration: {currentStep.duration} minutes</span>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+                    {/* Large instruction text */}
+                    <h3
+                      className={`font-serif font-bold text-darkGreen leading-snug tracking-tight ${
+                        stepImage
+                          ? 'text-2xl sm:text-3xl lg:text-4xl'
+                          : 'text-2xl sm:text-4xl lg:text-5xl px-4'
+                      }`}
+                    >
+                      "{currentStep?.description}"
+                    </h3>
+
+                    {currentStep?.duration && currentStep.duration > 0 ? (
+                      <div className="inline-flex items-center gap-2 text-sm text-text-muted font-medium bg-surface px-4 py-2 rounded-full border border-border shadow-soft">
+                        <Clock className="w-4 h-4 text-accent" />
+                        <span>Estimated step duration: {currentStep.duration} minutes</span>
+                      </div>
+                    ) : null}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          );
+        })()}
 
         {/* Slide-out Ingredients Drawer inside Cooking Mode */}
         <AnimatePresence>

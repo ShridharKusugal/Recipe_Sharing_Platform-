@@ -359,6 +359,7 @@ export const RecipeDetailsPage: React.FC = () => {
         isOpen={isCookingModeOpen}
         onClose={() => setIsCookingModeOpen(false)}
         recipeTitle={recipe.title}
+        coverImage={recipe.coverImage}
         instructions={recipe.instructions}
         ingredients={recipe.ingredients}
       />

@@ -50,10 +50,10 @@ export const CreateRecipePage: React.FC = () => {
 
   // Instructions State
   const [instructions, setInstructions] = useState<
-    { stepNumber: number; description: string; duration: number }[]
+    { stepNumber: number; description: string; duration: number; image?: string }[]
   >([
-    { stepNumber: 1, description: 'Heat olive oil in a wide heavy skillet over medium flame.', duration: 3 },
-    { stepNumber: 2, description: 'Add minced garlic and saute until aromatic without burning.', duration: 2 },
+    { stepNumber: 1, description: 'Heat olive oil in a wide heavy skillet over medium flame.', duration: 3, image: '' },
+    { stepNumber: 2, description: 'Add minced garlic and saute until aromatic without burning.', duration: 2, image: '' },
   ]);
 
   // Dietary Tags
@@ -132,8 +132,20 @@ export const CreateRecipePage: React.FC = () => {
   const addInstruction = () => {
     setInstructions((prev) => [
       ...prev,
-      { stepNumber: prev.length + 1, description: '', duration: 5 },
+      { stepNumber: prev.length + 1, description: '', duration: 5, image: '' },
     ]);
+  };
+
+  const handleStepImageUpload = async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const url = await recipeService.uploadImage(file);
+      updateInstruction(index, 'image', url);
+      showToast(`Step ${index + 1} photo uploaded!`, 'success');
+    } catch {
+      showToast('Could not upload step photo. Try pasting an image URL instead.', 'error');
+    }
   };
 
   const updateInstruction = (index: number, field: string, val: any) => {
@@ -632,6 +644,38 @@ export const CreateRecipePage: React.FC = () => {
                       placeholder={`Explain what to do in step ${idx + 1}...`}
                       className="w-full p-3 bg-surface border border-border rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
                     />
+
+                    {/* Optional Step Visual Guide Image */}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border hover:border-primary text-xs font-medium text-darkGreen cursor-pointer transition-colors shrink-0">
+                        <ImageIcon className="w-3.5 h-3.5 text-primary" />
+                        <span>{step.image ? 'Change Step Photo' : 'Add Step Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleStepImageUpload(idx, e)}
+                          className="hidden"
+                        />
+                      </label>
+
+                      <input
+                        type="url"
+                        value={step.image || ''}
+                        onChange={(e) => updateInstruction(idx, 'image', e.target.value)}
+                        placeholder="Or paste step photo URL (optional)..."
+                        className="flex-1 px-3 py-1.5 bg-surface border border-border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+
+                      {step.image && (
+                        <div className="w-16 h-10 rounded-lg overflow-hidden border border-border shrink-0 bg-stone-100">
+                          <img
+                            src={step.image}
+                            alt={`Step ${idx + 1} preview`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

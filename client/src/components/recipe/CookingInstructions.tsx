@@ -50,8 +50,13 @@ export const CookingInstructions: React.FC<CookingInstructionsProps> = ({
               ) : null}
 
               {step.image && (
-                <div className="mt-2 rounded-xl overflow-hidden max-w-md border border-border shadow-soft">
-                  <img src={step.image} alt={`Step ${step.stepNumber}`} className="w-full h-auto object-cover" />
+                <div className="mt-3 rounded-2xl overflow-hidden max-w-md aspect-[16/10] border border-border shadow-soft bg-stone-100">
+                  <img
+                    src={step.image}
+                    alt={`Step ${step.stepNumber} preparation`}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                  />
                 </div>
               )}
             </div>
